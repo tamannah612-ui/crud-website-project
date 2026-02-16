@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CRUD App</title>
+</head>
+<body>
+
+    <h2>Add Student</h2>
+
+    <input type="text" id="name" placeholder="Name">
+    <input type="number" id="age" placeholder="Age">
+    <input type="text" id="course" placeholder="Course">
+    <button onclick="addStudent()">Add</button>
+
+    <h2>Student List</h2>
+    <ul id="list"></ul>
+
+<script>
+
+async function addStudent() {
+    const name = document.getElementById("name").value;
+    const age = document.getElementById("age").value;
+    const course = document.getElementById("course").value;
+
+    await fetch("http://localhost:5000/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, age, course })
+    });
+
+    alert("Student Added");
+    getStudents();
+}
+
+
+async function getStudents() {
+    const res = await fetch("http://localhost:5000/students");
+    const students = await res.json();
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    students.forEach(student => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            ${student.name} - ${student.age} - ${student.course}
+            <button onclick="deleteStudent('${student._id}')">Delete</button>
+            <button onclick="updateStudent('${student._id}')">Update</button>
+        `;
+        list.appendChild(li);
+    });
+}
+
+
+async function deleteStudent(id) {
+    await fetch(`http://localhost:5000/delete/${id}`, {
+        method: "DELETE"
+    });
+
+    alert("Student Deleted");
+    getStudents();
+}
+
+
+async function updateStudent(id) {
+    const newName = prompt("Enter new name:");
+    const newAge = prompt("Enter new age:");
+    const newCourse = prompt("Enter new course:");
+
+    await fetch(`http://localhost:5000/update/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: newName,
+            age: newAge,
+            course: newCourse
+        })
+    });
+
+    alert("Student Updated");
+    getStudents();
+}
+
+getStudents();
+
+</script>
+
+</body>
+</html>
